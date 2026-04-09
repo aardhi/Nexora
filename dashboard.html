@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora – Dashboard</title>
+    <meta name="description" content="Nexora AI Urban Planning Dashboard – analyze city data and generate development proposals.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Auth guard -->
+    <script src="auth.js"></script>
+    <script>Auth.requireAuth();</script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard-page">
+
+<div class="app-layout">
+
+    <!-- ── Sidebar ────────────────────────────────────────────────────────── -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"></div>
+            <h2>Nexora</h2>
+        </div>
+        <p class="sidebar-tagline">AI-Powered Urban Proposals</p>
+
+        <nav class="nav-links">
+            <a href="dashboard.html" class="nav-link active">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+            <a href="history.html" class="nav-link">
+                <span class="nav-icon">🕑</span> Plan History
+            </a>
+        </nav>
+
+        <!-- City selector -->
+        <div class="section-title">City Parameters</div>
+
+        <div class="input-group">
+            <label for="cityInput">Target Location</label>
+            <input type="text" id="cityInput" list="cityList" class="text-input" placeholder="Type a city…" autocomplete="off">
+            <datalist id="cityList">
+                <option value="New York City, USA">
+                <option value="Tokyo, Japan">
+                <option value="Mumbai, India">
+                <option value="Copenhagen, Denmark">
+                <option value="Delhi, India">
+                <option value="London, UK">
+                <option value="Singapore">
+                <option value="Barcelona, Spain">
+                <option value="Dubai, UAE">
+                <option value="Berlin, Germany">
+                <option value="Paris, France">
+                <option value="Sydney, Australia">
+                <option value="Seoul, South Korea">
+                <option value="Toronto, Canada">
+                <option value="Bangalore, India">
+                <option value="Amsterdam, Netherlands">
+                <option value="Stockholm, Sweden">
+                <option value="Nairobi, Kenya">
+                <option value="São Paulo, Brazil">
+                <!-- Tamil Nadu, India -->
+                <option value="Chennai, Tamil Nadu">
+                <option value="Coimbatore, Tamil Nadu">
+                <option value="Madurai, Tamil Nadu">
+                <option value="Trichy, Tamil Nadu">
+                <option value="Tiruchirappalli, Tamil Nadu">
+                <option value="Salem, Tamil Nadu">
+                <option value="Tirunelveli, Tamil Nadu">
+                <option value="Erode, Tamil Nadu">
+                <option value="Vellore, Tamil Nadu">
+            </datalist>
+        </div>
+
+        <div class="input-group">
+            <label for="sliderPop">
+                Population Density
+                <span class="val-badge" id="valPop">5,000 /km²</span>
+            </label>
+            <input type="range" id="sliderPop" min="1000" max="20000" step="100" value="5000">
+        </div>
+
+        <div class="input-group">
+            <label for="sliderTraffic">
+                Traffic Congestion
+                <span class="val-badge" id="valTraffic">High</span>
+            </label>
+            <input type="range" id="sliderTraffic" min="0" max="100" step="1" value="75">
+        </div>
+
+        <div class="input-group">
+            <label for="sliderPollution">
+                Pollution Level
+                <span class="val-badge" id="valPollution">Moderate</span>
+            </label>
+            <input type="range" id="sliderPollution" min="0" max="100" step="1" value="55">
+        </div>
+
+        <div class="input-group">
+            <label for="sliderLand">
+                Land Usage Density
+                <span class="val-badge" id="valLand">Mixed Use</span>
+            </label>
+            <input type="range" id="sliderLand" min="0" max="100" step="1" value="50">
+        </div>
+
+        <button id="generateBtn" class="btn-primary">
+            <span class="btn-text">🤖 Generate AI Proposal</span>
+            <div class="btn-loader"></div>
+        </button>
+
+        <button onclick="Auth.logout()" class="btn-secondary" style="margin-top: 12px;">Logout</button>
+    </aside>
+
+    <!-- ── Main Content ───────────────────────────────────────────────────── -->
+    <main class="main-content">
+
+        <!-- Welcome Banner -->
+        <div class="top-banner glass">
+            <div class="welcome-text">Welcome back, <span id="userName">Planner</span> 👋</div>
+            <div class="live-badge">
+                <div class="pulse-dot"></div>
+                Real-Time Analysis Active
+            </div>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="metrics-row">
+            <!-- Sustainability Score -->
+            <div class="metric-card glass score-card">
+                <div class="score-info">
+                    <h3>Sustainability Score</h3>
+                    <p>AI simulation result</p>
+                </div>
+                <div class="score-ring">
+                    <svg class="circular-svg" viewBox="0 0 36 36">
+                        <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path class="ring-fill" id="ringPath" stroke-dasharray="0,100"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <text x="18" y="20.5" class="ring-text" id="ringText">--</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- AQI -->
+            <div class="metric-card glass">
+                <div class="metric-icon icon-air">🌬️</div>
+                <div class="metric-info">
+                    <h3>Air Quality Index</h3>
+                    <div class="metric-val" id="aqiVal">--</div>
+                    <div class="metric-sub" id="aqiSub">Awaiting analysis</div>
+                </div>
+            </div>
+
+            <!-- Carbon -->
+            <div class="metric-card glass">
+                <div class="metric-icon icon-co2">🌿</div>
+                <div class="metric-info">
+                    <h3>Carbon Footprint</h3>
+                    <div class="metric-val" id="carbonVal">--</div>
+                    <div class="metric-sub" id="carbonSub">Projected post-plan</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Summary Bar -->
+        <div class="summary-bar glass" id="summaryBar"></div>
+
+        <!-- Analytics Grid: Recommendations + Chart -->
+        <div class="analytics-grid">
+
+            <div class="panel glass">
+                <div class="panel-title">🤖 AI Recommendations</div>
+                <ul class="rec-list" id="recList">
+                    <li class="rec-empty">Adjust city parameters and click <strong>Generate AI Proposal</strong> to begin.</li>
+                </ul>
+            </div>
+
+            <div class="panel glass">
+                <div class="panel-title">📈 Impact Analysis — Before vs Proposed</div>
+                <div class="chart-box">
+                    <canvas id="impactChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Leaflet Map Panel -->
+        <div class="map-panel glass">
+            <div class="map-header">
+                <div class="panel-title" style="margin-bottom:0">🗺️ Zoning & Proposal Visualisation</div>
+                <span class="map-badge" id="mapBadge">Select a city to begin</span>
+            </div>
+            <div id="map"></div>
+            <div class="map-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> Proposed Green Zones</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Road Improvements</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#0284c7"></div> Transit Hubs</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div> Zoning Reform</div>
+            </div>
+        </div>
+
+        <!-- Community Impact Assessment -->
+        <div class="impact-panel glass">
+            <div class="panel-title">🏘️ Community Impact Assessment</div>
+            <div class="impact-grid">
+                <div class="impact-stat">
+                    <div class="impact-icon">🚗</div>
+                    <div class="impact-val" id="impTraffic">--</div>
+                    <div class="impact-label">Traffic Reduction</div>
+                </div>
+                <div class="impact-stat">
+                    <div class="impact-icon">🌬️</div>
+                    <div class="impact-val" id="impAir">--</div>
+                    <div class="impact-label">Air Improvement</div>
+                </div>
+                <div class="impact-stat">
+                    <div class="impact-icon">⭐</div>
+                    <div class="impact-val" id="impQol">--</div>
+                    <div class="impact-label">Quality of Life</div>
+                </div>
+                <div class="impact-stat">
+                    <div class="impact-icon">💰</div>
+                    <div class="impact-val" id="impCost">--</div>
+                    <div class="impact-label">Est. Investment</div>
+                </div>
+                <div class="impact-stat">
+                    <div class="impact-icon">⏱️</div>
+                    <div class="impact-val" id="impTime" style="font-size:16px">--</div>
+                    <div class="impact-label">Timeline</div>
+                </div>
+                <div class="impact-stat">
+                    <div class="impact-icon">🌳</div>
+                    <div class="impact-val" id="impGreen">--</div>
+                    <div class="impact-label">Green Coverage ↑</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

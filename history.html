@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora – Plan History</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+    <script>Auth.requireAuth();</script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="history-page">
+
+<div class="history-wrap">
+
+    <div class="history-header">
+        <a href="dashboard.html" class="back-btn">← Dashboard</a>
+        <h1>Plan History</h1>
+    </div>
+
+    <div class="glass htable-wrap">
+        <table class="htable" id="histTable">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>City / Region</th>
+                    <th>Sustainability</th>
+                    <th>Traffic ↓</th>
+                    <th>Air Improve</th>
+                    <th>Quality of Life ↑</th>
+                    <th>Timeline</th>
+                    <th>Top Recommendation</th>
+                </tr>
+            </thead>
+            <tbody id="histBody">
+                <tr><td colspan="8" style="text-align:center; color:var(--text-3); padding:40px; font-size:14px;">
+                    No analyses yet. Go to the <a href="dashboard.html" style="color:var(--teal)">Dashboard</a> and generate your first proposal.
+                </td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top:16px; display:flex; gap:12px; justify-content:flex-end;">
+        <button id="clearBtn" class="btn-secondary" style="width:auto; padding:10px 20px;">
+            🗑️ Clear History
+        </button>
+    </div>
+
+</div>
+
+<script>
+    const hist = Auth.getHistory();
+    const tbody = document.getElementById('histBody');
+
+    if (hist.length > 0) {
+        tbody.innerHTML = '';
+        hist.forEach(item => {
+            const score = item.score || '--';
+            const cls = score >= 70 ? 'high' : score >= 45 ? 'medium' : 'low';
+            const impact = item.impact || {};
+            const rec = (item.recommendations || item.recs || [])[0];
+            const recTitle = rec ? (rec.title || rec) : '—';
+            const city = item.city_label || item.inputs?.city || '—';
+            const ts = new Date(item.ts).toLocaleString();
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${ts}</td>
+                <td><strong>${city}</strong></td>
+                <td><span class="score-chip ${cls}">${score}/100</span></td>
+                <td>${impact.traffic_reduction != null ? impact.traffic_reduction + '%' : '—'}</td>
+                <td>${impact.air_improvement != null ? impact.air_improvement + '%' : '—'}</td>
+                <td>${impact.quality_of_life != null ? '+' + impact.quality_of_life + '%' : '—'}</td>
+                <td>${impact.timeline || '—'}</td>
+                <td style="max-width:240px; font-size:12px;">${recTitle}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        if (confirm('Clear all history? This cannot be undone.')) {
+            Auth.clearHistory();
+            location.reload();
+        }
+    });
+</script>
+</body>
+</html>
